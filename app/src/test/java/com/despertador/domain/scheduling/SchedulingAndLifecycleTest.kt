@@ -82,4 +82,32 @@ class SchedulingAndLifecycleTest {
         val reloaded = repository.getAlarmById(id)!!
         assertTrue(reloaded.isEnabled)
     }
+
+    @Test
+    fun firedRecurringAlarmIsRescheduledWithoutUserAction() = runTest {
+        val id = repository.insertAlarm(
+            Alarm(hour = 8, minute = 0, daysOfWeek = setOf(com.despertador.domain.model.DayOfWeek.MONDAY))
+        ).getOrThrow()
+
+        rescheduleIfRecurring(id, repository, fakeScheduler)
+
+        assertEquals(listOf(id), scheduledAlarmIds)
+    }
+
+    @Test
+    fun firedOneShotDisabledOrDeletedAlarmIsNotRescheduled() = runTest {
+        val oneShot = repository.insertAlarm(Alarm(hour = 8, minute = 0)).getOrThrow()
+        val disabled = repository.insertAlarm(
+            Alarm(
+                hour = 9,
+                minute = 0,
+                daysOfWeek = setOf(com.despertador.domain.model.DayOfWeek.MONDAY),
+                isEnabled = false
+            )
+        ).getOrThrow()
+
+        listOf(oneShot, disabled, 999L).forEach { rescheduleIfRecurring(it, repository, fakeScheduler) }
+
+        assertTrue(scheduledAlarmIds.isEmpty())
+    }
 }
