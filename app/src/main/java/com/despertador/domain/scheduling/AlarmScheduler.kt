@@ -7,6 +7,7 @@ import android.content.Intent
 import com.despertador.MainActivity
 import com.despertador.domain.model.Alarm
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 
 interface AlarmScheduler {
@@ -77,4 +78,13 @@ class AndroidAlarmScheduler(
         const val EXTRA_ALARM_LABEL = "extra_alarm_label"
         const val EXTRA_AUDIO_PATH = "extra_audio_path"
     }
+}
+
+/**
+ * One-shot copy of this alarm that rings after [snoozeMinutes]. It drops the recurrence days, which
+ * would otherwise push a snooze past midnight to the next matching day.
+ */
+internal fun Alarm.snoozedFrom(now: LocalTime, snoozeMinutes: Int): Alarm {
+    val snoozeTime = now.plusMinutes(snoozeMinutes.toLong())
+    return copy(hour = snoozeTime.hour, minute = snoozeTime.minute, daysOfWeek = emptySet())
 }

@@ -9,6 +9,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 class SchedulingAndLifecycleTest {
 
@@ -109,5 +111,25 @@ class SchedulingAndLifecycleTest {
         listOf(oneShot, disabled, 999L).forEach { rescheduleIfRecurring(it, repository, fakeScheduler) }
 
         assertTrue(scheduledAlarmIds.isEmpty())
+    }
+
+    @Test
+    fun snoozingRecurringAlarmPastMidnightRingsOnTheNextDay() {
+        val monday = Alarm(
+            id = 1L,
+            hour = 23,
+            minute = 55,
+            daysOfWeek = setOf(com.despertador.domain.model.DayOfWeek.MONDAY)
+        )
+        val now = LocalDateTime.of(2026, 12, 28, 23, 55) // a Monday
+
+        val snoozed = monday.snoozedFrom(now.toLocalTime(), snoozeMinutes = 10)
+
+        val trigger = NextTriggerCalculator.calculateNextTriggerMillis(
+            snoozed.hour, snoozed.minute, snoozed.daysOfWeek, now, ZoneOffset.UTC
+        )
+        val expected = LocalDateTime.of(2026, 12, 29, 0, 5).toInstant(ZoneOffset.UTC).toEpochMilli()
+        assertEquals(expected, trigger)
+        assertEquals(monday.id, snoozed.id)
     }
 }

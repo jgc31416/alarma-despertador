@@ -51,6 +51,7 @@ import com.despertador.R
 import com.despertador.data.local.DespertadorDatabase
 import com.despertador.data.repository.AlarmRepositoryImpl
 import com.despertador.domain.scheduling.AndroidAlarmScheduler
+import com.despertador.domain.scheduling.snoozedFrom
 import com.despertador.domain.settings.SharedPreferencesSettingsRepository
 import com.despertador.service.AlarmPlaybackService
 import com.despertador.ui.theme.DespertadorTheme
@@ -128,10 +129,7 @@ class RingingActivity : ComponentActivity() {
             val snoozeMinutes = settingsRepository.snoozeMinutesFlow.value
             val alarm = repository.getAlarmById(alarmId)
             if (alarm != null) {
-                // Schedule snooze directly via AlarmManager for now + snoozeMinutes
-                val snoozeTime = LocalTime.now().plusMinutes(snoozeMinutes.toLong())
-                val snoozeAlarm = alarm.copy(hour = snoozeTime.hour, minute = snoozeTime.minute)
-                scheduler.schedule(snoozeAlarm)
+                scheduler.schedule(alarm.snoozedFrom(LocalTime.now(), snoozeMinutes))
             }
             launch(Dispatchers.Main) {
                 finish()
