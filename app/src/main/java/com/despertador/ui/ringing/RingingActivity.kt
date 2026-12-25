@@ -61,13 +61,11 @@ import java.time.format.DateTimeFormatter
 
 class RingingActivity : ComponentActivity() {
 
-    private val alarmId by lazy {
-        intent.getLongExtra(AndroidAlarmScheduler.EXTRA_ALARM_ID, -1L)
-    }
+    private val alarmId: Long
+        get() = intent.getLongExtra(AndroidAlarmScheduler.EXTRA_ALARM_ID, -1L)
 
-    private val alarmLabel by lazy {
-        intent.getStringExtra(AndroidAlarmScheduler.EXTRA_ALARM_LABEL) ?: ""
-    }
+    private val alarmLabel: String
+        get() = intent.getStringExtra(AndroidAlarmScheduler.EXTRA_ALARM_LABEL) ?: ""
 
     private val database by lazy {
         Room.databaseBuilder(applicationContext, DespertadorDatabase::class.java, "despertador.db").build()
@@ -99,6 +97,14 @@ class RingingActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    // A second alarm fired while this screen was open: show and act on the new one.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        val previousAlarmId = alarmId
+        setIntent(intent)
+        if (alarmId != previousAlarmId) recreate()
     }
 
     private fun configureWindowOverLockScreen() {

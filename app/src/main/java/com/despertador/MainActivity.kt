@@ -1,12 +1,17 @@
 package com.despertador
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.content.ContextCompat
 import androidx.room.Room
 import com.despertador.data.local.DespertadorDatabase
 import com.despertador.data.repository.AlarmRepositoryImpl
@@ -65,6 +70,9 @@ class MainActivity : ComponentActivity() {
         AlarmListViewModel.provideFactory(repository, scheduler)
     }
 
+    private val notificationPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -83,7 +91,10 @@ class MainActivity : ComponentActivity() {
 
                 AlarmListScreen(
                     uiState = uiState,
-                    onToggleAlarm = viewModel::toggleAlarm,
+                    onToggleAlarm = { alarm, isEnabled ->
+                        viewModel.toggleAlarm(alarm, isEnabled)
+                        if (isEnabled) requestNotificationPermission()
+                    },
                     onDeleteAlarm = viewModel::deleteAlarm,
                     onAddAlarmClick = {
                         alarmToEdit = null
@@ -107,6 +118,7 @@ class MainActivity : ComponentActivity() {
                         },
                         onSave = { savedAlarm ->
                             viewModel.saveAlarm(savedAlarm)
+                            requestNotificationPermission()
                             showEditor = false
                             alarmToEdit = null
                         },
@@ -144,6 +156,17 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    // The ringing screen is delivered as a full-screen notification: without this permission
+    // the alarm would sound with no visible way to dismiss it.
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }

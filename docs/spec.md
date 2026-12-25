@@ -55,7 +55,7 @@ The application is structured following Clean Architecture with reactive MVVM:
 - **Alarm & Background Execution Layer**:
   - `AlarmScheduler` using Android `AlarmManager.setAlarmClock()` with `AlarmClockInfo` and a `showIntent` pointing to the main screen.
   - `AlarmReceiver` (`BroadcastReceiver`) receiving the exact alarm wake-up broadcast and starting the foreground service.
-  - `AlarmPlaybackService` (`foregroundServiceType="mediaPlayback"`) holding a partial wake lock, acquiring audio focus (`AUDIOFOCUS_GAIN_TRANSIENT`), and managing AndroidX Media3 ExoPlayer.
+  - `AlarmPlaybackService` (`foregroundServiceType="systemExempted"`) holding a partial wake lock, acquiring audio focus (`AUDIOFOCUS_GAIN_TRANSIENT`), and managing AndroidX Media3 ExoPlayer.
   - `BootReceiver` listening for `ACTION_BOOT_COMPLETED`, `ACTION_TIME_SET`, and `ACTION_TIMEZONE_CHANGED` to reschedule all active alarms from the database.
 - **Presentation Layer (Jetpack Compose + Material 3)**:
   - `AlarmListScreen`: Home screen displaying up to 5 alarm cards with inline activation toggles and capacity-capped FAB.

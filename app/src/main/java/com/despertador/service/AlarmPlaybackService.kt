@@ -72,7 +72,6 @@ class AlarmPlaybackService : Service() {
         startForeground(NOTIFICATION_ID, notification)
 
         startPlayback(audioPath)
-        launchRingingActivity(alarmId, alarmLabel)
         startAutoSilenceTimer()
 
         return START_STICKY
@@ -152,18 +151,9 @@ class AlarmPlaybackService : Service() {
         }
     }
 
-    private fun launchRingingActivity(alarmId: Long, alarmLabel: String) {
-        val ringingIntent = Intent(this, RingingActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or
-                    Intent.FLAG_ACTIVITY_CLEAR_TOP or
-                    Intent.FLAG_ACTIVITY_NO_USER_ACTION
-            putExtra(AndroidAlarmScheduler.EXTRA_ALARM_ID, alarmId)
-            putExtra(AndroidAlarmScheduler.EXTRA_ALARM_LABEL, alarmLabel)
-        }
-        startActivity(ringingIntent)
-    }
-
     private fun buildForegroundNotification(alarmId: Long, alarmLabel: String): Notification {
+        // The full-screen intent is the only way to open the ringing screen: Android blocks
+        // startActivity() from here, and racing the two left the display off or opened it twice.
         val fullScreenIntent = Intent(this, RingingActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
             putExtra(AndroidAlarmScheduler.EXTRA_ALARM_ID, alarmId)
@@ -187,6 +177,9 @@ class AlarmPlaybackService : Service() {
             .setAutoCancel(false)
             .setContentIntent(fullScreenPendingIntent)
             .setFullScreenIntent(fullScreenPendingIntent, true)
+            // Android may otherwise hold this notification back for 10 seconds, leaving the alarm
+            // ringing with the display off.
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build()
     }
 
