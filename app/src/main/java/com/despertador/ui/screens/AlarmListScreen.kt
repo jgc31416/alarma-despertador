@@ -19,6 +19,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Alarm
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,9 +31,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -145,6 +151,8 @@ fun AlarmCard(
     onDelete: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    var showSoundName by rememberSaveable { mutableStateOf(false) }
+
     Card(
         modifier = modifier
             .fillMaxWidth()
@@ -227,29 +235,32 @@ fun AlarmCard(
 
                 Spacer(modifier = Modifier.weight(1f))
 
-                // Audio filename / label indicator
                 if (alarm.audioFileName.isNotBlank()) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
+                    IconButton(onClick = { showSoundName = true }) {
                         Icon(
                             imageVector = Icons.Default.Audiotrack,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp),
+                            contentDescription = stringResource(R.string.show_sound_name),
                             tint = if (alarm.isEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                        )
-                        Text(
-                            text = alarm.audioFileName,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = if (alarm.isEnabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
             }
         }
+    }
+
+    if (showSoundName) {
+        AlertDialog(
+            onDismissRequest = { showSoundName = false },
+            title = { Text(stringResource(R.string.sound_name_title)) },
+            text = {
+                Text(alarm.readableAudioFileName ?: stringResource(R.string.sound_name_unknown))
+            },
+            confirmButton = {
+                TextButton(onClick = { showSoundName = false }) {
+                    Text(stringResource(R.string.ok))
+                }
+            }
+        )
     }
 }
 

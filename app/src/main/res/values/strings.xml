@@ -8,6 +8,11 @@
     <string name="alarms_configured">%1$d alarms configured</string>
     <string name="default_alarm_label">Alarm</string>
     <string name="no_audio_selected">Default sound</string>
+    <string name="unnamed_audio">Custom MP3</string>
+    <string name="show_sound_name">Show sound name</string>
+    <string name="sound_name_title">Alarm sound</string>
+    <string name="sound_name_unknown">The name of this file was not saved. To see it here, edit the alarm and select the MP3 again.</string>
+    <string name="ok">OK</string>
     <string name="delete_alarm">Delete Alarm</string>
     <string name="enable_alarm">Toggle alarm state</string>
     <string name="capacity_reached_message">Maximum of 5 alarms reached</string>

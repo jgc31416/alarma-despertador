@@ -22,6 +22,7 @@ import com.despertador.ui.theme.DespertadorTheme
 import androidx.lifecycle.lifecycleScope
 import com.despertador.data.audio.AudioStorageManager
 import com.despertador.data.audio.Mp3Validator
+import com.despertador.data.audio.queryDisplayName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -131,7 +132,7 @@ class MainActivity : ComponentActivity() {
                             lifecycleScope.launch(Dispatchers.IO) {
                                 val stream = contentResolver.openInputStream(uri)
                                 if (stream != null) {
-                                    val result = audioStorageManager.importAudioStream(stream, uri.lastPathSegment)
+                                    val result = audioStorageManager.importAudioStream(stream, contentResolver.queryDisplayName(uri))
                                     val track = result.getOrNull()
                                     if (track != null) {
                                         launch(Dispatchers.Main) {

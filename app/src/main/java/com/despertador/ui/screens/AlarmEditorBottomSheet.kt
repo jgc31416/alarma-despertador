@@ -48,6 +48,7 @@ import com.despertador.R
 import com.despertador.data.audio.AudioPickerContract
 import com.despertador.domain.model.Alarm
 import com.despertador.domain.model.DayOfWeek
+import com.despertador.domain.model.readableAudioFileName
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -201,7 +202,11 @@ fun AlarmEditorBottomSheet(
                     Spacer(modifier = Modifier.size(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (audioFileName.isNotBlank()) audioFileName else stringResource(R.string.no_audio_selected),
+                            text = if (audioFileName.isBlank()) {
+                                stringResource(R.string.no_audio_selected)
+                            } else {
+                                readableAudioFileName(audioFileName) ?: stringResource(R.string.unnamed_audio)
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
