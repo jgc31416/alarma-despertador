@@ -71,6 +71,7 @@ Passes when the crash log has no `com.despertador` entry, one `USAGE_ALARM` play
 
 - The AVD snapshot holds one alarm: 07:30, Mondays and Tuesdays only. Replace the example date with the next Monday or Tuesday after the emulator's current date (`adb shell date`).
 - For each repeat, move forward to the next matching day. Going back to a date already used can miss the alarm.
+- Test Snooze in real time: any clock change makes `BootReceiver` re-arm every alarm from the database, which replaces a pending snooze.
 - `pm grant` hides the notification prompt. To test a fresh install, use `pm revoke` instead: without the permission, the alarm rings with no screen to dismiss it.
 
 ### Contention
