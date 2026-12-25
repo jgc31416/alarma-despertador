@@ -28,6 +28,7 @@ captures/
 # Keystore files
 *.jks
 *.keystore
+keystore.properties
 
 # Google Services
 google-services.json
@@ -43,3 +44,9 @@ Thumbs.db
 *.log
 *.tmp
 .scratch/tmp/
+
+# Kotlin compiler session files
+.kotlin/
+
+# Per-session git worktrees
+.claude/worktrees/
