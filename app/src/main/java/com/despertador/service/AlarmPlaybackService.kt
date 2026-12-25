@@ -7,8 +7,13 @@ import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.media.AudioFocusRequest
+import android.media.AudioManager
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -33,6 +38,18 @@ class AlarmPlaybackService : Service() {
     private val serviceScope = CoroutineScope(Dispatchers.Main + Job())
     private var volumeRampJob: Job? = null
     private var autoSilenceJob: Job? = null
+
+    private val audioManager by lazy { getSystemService(AudioManager::class.java) }
+    private val audioFocusRequest by lazy {
+        AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+            .setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            .build()
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -69,8 +86,12 @@ class AlarmPlaybackService : Service() {
             .setUsage(C.USAGE_ALARM)
             .build()
 
+        // ExoPlayer throws if asked to handle audio focus for USAGE_ALARM, so request it ourselves.
+        // Focus only pauses other media: the alarm must ring even if the request is denied.
+        audioManager.requestAudioFocus(audioFocusRequest)
+
         val player = ExoPlayer.Builder(this)
-            .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
+            .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ false)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
 
@@ -80,8 +101,7 @@ class AlarmPlaybackService : Service() {
         val mediaItem = if (file.exists() && file.isFile) {
             MediaItem.fromUri(file.toURI().toString())
         } else {
-            // Default system alarm / raw fallback URI if no file chosen
-            MediaItem.fromUri(android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI)
+            MediaItem.fromUri(resolveDefaultAlarmUri())
         }
 
         player.setMediaItem(mediaItem)
@@ -92,6 +112,15 @@ class AlarmPlaybackService : Service() {
 
         startGentleWakeRamp(player)
     }
+
+    /**
+     * Resolves the system alarm sound to its underlying media URI. ExoPlayer cannot open the
+     * symbolic `Settings.System.DEFAULT_ALARM_ALERT_URI` directly (FileNotFoundException).
+     */
+    private fun resolveDefaultAlarmUri(): Uri =
+        RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getActualDefaultRingtoneUri(this, RingtoneManager.TYPE_RINGTONE)
+            ?: Settings.System.DEFAULT_ALARM_ALERT_URI
 
     private fun startGentleWakeRamp(player: ExoPlayer) {
         volumeRampJob?.cancel()
@@ -156,6 +185,7 @@ class AlarmPlaybackService : Service() {
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setOngoing(true)
             .setAutoCancel(false)
+            .setContentIntent(fullScreenPendingIntent)
             .setFullScreenIntent(fullScreenPendingIntent, true)
             .build()
     }
@@ -183,6 +213,7 @@ class AlarmPlaybackService : Service() {
         exoPlayer?.stop()
         exoPlayer?.release()
         exoPlayer = null
+        audioManager.abandonAudioFocusRequest(audioFocusRequest)
         super.onDestroy()
     }
 
