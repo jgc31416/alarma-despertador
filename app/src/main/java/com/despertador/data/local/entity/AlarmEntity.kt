@@ -1,5 +1,6 @@
 package com.despertador.data.local.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.despertador.domain.model.Alarm
@@ -16,7 +17,9 @@ data class AlarmEntity(
     val isEnabled: Boolean,
     val cachedAudioPath: String,
     val audioFileName: String,
-    val sha256Hash: String
+    val sha256Hash: String,
+    @ColumnInfo(defaultValue = "0")
+    val vibrate: Boolean
 ) {
     fun toDomain(): Alarm {
         return Alarm(
@@ -28,7 +31,8 @@ data class AlarmEntity(
             isEnabled = isEnabled,
             cachedAudioPath = cachedAudioPath,
             audioFileName = audioFileName,
-            sha256Hash = sha256Hash
+            sha256Hash = sha256Hash,
+            vibrate = vibrate
         )
     }
 
@@ -43,7 +47,8 @@ data class AlarmEntity(
                 isEnabled = alarm.isEnabled,
                 cachedAudioPath = alarm.cachedAudioPath,
                 audioFileName = alarm.audioFileName,
-                sha256Hash = alarm.sha256Hash
+                sha256Hash = alarm.sha256Hash,
+                vibrate = alarm.vibrate
             )
         }
     }

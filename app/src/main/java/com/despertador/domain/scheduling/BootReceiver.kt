@@ -3,7 +3,6 @@ package com.despertador.domain.scheduling
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import androidx.room.Room
 import com.despertador.data.local.DespertadorDatabase
 import com.despertador.data.repository.AlarmRepositoryImpl
 import kotlinx.coroutines.CoroutineScope
@@ -20,11 +19,7 @@ class BootReceiver : BroadcastReceiver() {
             action == Intent.ACTION_MY_PACKAGE_REPLACED
         ) {
             val pendingResult = goAsync()
-            val database = Room.databaseBuilder(
-                context.applicationContext,
-                DespertadorDatabase::class.java,
-                "despertador.db"
-            ).build()
+            val database = DespertadorDatabase.open(context)
 
             val repository = AlarmRepositoryImpl(database.alarmDao())
             val scheduler = AndroidAlarmScheduler(context.applicationContext)

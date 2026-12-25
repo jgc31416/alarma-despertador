@@ -9,7 +9,8 @@ data class Alarm(
     val isEnabled: Boolean = true,
     val cachedAudioPath: String = "",
     val audioFileName: String = "",
-    val sha256Hash: String = ""
+    val sha256Hash: String = "",
+    val vibrate: Boolean = false
 ) {
     val isRecurring: Boolean
         get() = daysOfWeek.isNotEmpty()

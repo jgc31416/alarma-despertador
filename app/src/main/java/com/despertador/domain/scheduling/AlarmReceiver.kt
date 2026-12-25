@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.util.Log
 import androidx.core.content.ContextCompat
-import androidx.room.Room
 import com.despertador.data.local.DespertadorDatabase
 import com.despertador.data.repository.AlarmRepositoryImpl
 import com.despertador.domain.repository.AlarmRepository
@@ -22,11 +21,13 @@ class AlarmReceiver : BroadcastReceiver() {
         val alarmId = intent.getLongExtra(AndroidAlarmScheduler.EXTRA_ALARM_ID, -1L)
         val alarmLabel = intent.getStringExtra(AndroidAlarmScheduler.EXTRA_ALARM_LABEL) ?: ""
         val audioPath = intent.getStringExtra(AndroidAlarmScheduler.EXTRA_AUDIO_PATH) ?: ""
+        val vibrate = intent.getBooleanExtra(AndroidAlarmScheduler.EXTRA_VIBRATE, false)
 
         val serviceIntent = Intent(appContext, AlarmPlaybackService::class.java).apply {
             putExtra(AndroidAlarmScheduler.EXTRA_ALARM_ID, alarmId)
             putExtra(AndroidAlarmScheduler.EXTRA_ALARM_LABEL, alarmLabel)
             putExtra(AndroidAlarmScheduler.EXTRA_AUDIO_PATH, audioPath)
+            putExtra(AndroidAlarmScheduler.EXTRA_VIBRATE, vibrate)
         }
 
         val pendingResult = goAsync()
@@ -46,11 +47,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
     private suspend fun rescheduleFromDatabase(context: Context, alarmId: Long) {
         try {
-            val database = Room.databaseBuilder(
-                context,
-                DespertadorDatabase::class.java,
-                "despertador.db"
-            ).build()
+            val database = DespertadorDatabase.open(context)
             try {
                 rescheduleIfRecurring(
                     alarmId,

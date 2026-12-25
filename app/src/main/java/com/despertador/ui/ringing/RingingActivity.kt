@@ -46,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
-import androidx.room.Room
 import com.despertador.R
 import com.despertador.data.local.DespertadorDatabase
 import com.despertador.data.repository.AlarmRepositoryImpl
@@ -69,7 +68,7 @@ class RingingActivity : ComponentActivity() {
         get() = intent.getStringExtra(AndroidAlarmScheduler.EXTRA_ALARM_LABEL) ?: ""
 
     private val database by lazy {
-        Room.databaseBuilder(applicationContext, DespertadorDatabase::class.java, "despertador.db").build()
+        DespertadorDatabase.open(applicationContext)
     }
 
     private val repository by lazy {

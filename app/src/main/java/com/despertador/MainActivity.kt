@@ -12,7 +12,6 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.content.ContextCompat
-import androidx.room.Room
 import com.despertador.data.local.DespertadorDatabase
 import com.despertador.data.repository.AlarmRepositoryImpl
 import com.despertador.ui.screens.AlarmListScreen
@@ -49,11 +48,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private val database by lazy {
-        Room.databaseBuilder(
-            applicationContext,
-            DespertadorDatabase::class.java,
-            "despertador.db"
-        ).build()
+        DespertadorDatabase.open(applicationContext)
     }
 
     private val repository by lazy {

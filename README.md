@@ -8,6 +8,7 @@ An open-source, reliable native Android alarm clock application built with moder
 
 - **Up to 5 Configurable Alarms**: Create and manage up to 5 alarm slots with distinct names and day-of-week recurrences.
 - **Custom MP3 Audio Tracks**: Pick local MP3 files via Android's Storage Access Framework; tracks are securely cached into the application's internal private storage sandbox (`context.filesDir`) to guarantee playback reliability.
+- **Optional Vibration**: Turn vibration on or off for each alarm.
 - **Full-Screen Ringing & Lock Screen Wakeup**: Immediate full-screen takeover over the device lock screen with prominent Dismiss and Snooze controls.
 - **Fail-Safe Audio Playback**: Plays looping audio on the hardware `USAGE_ALARM` stream, safely bypassing Do Not Disturb and hardware silent switches using AndroidX Media3 ExoPlayer.
 - **Reboot & Timezone Resilience**: Automatically restores scheduled alarms upon device reboot and handles system timezone shifts.

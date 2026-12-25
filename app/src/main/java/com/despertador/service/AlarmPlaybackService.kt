@@ -13,6 +13,10 @@ import android.media.RingtoneManager
 import android.net.Uri
 import android.os.Build
 import android.os.IBinder
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.media3.common.AudioAttributes
@@ -51,6 +55,15 @@ class AlarmPlaybackService : Service() {
             .build()
     }
 
+    private val vibrator: Vibrator by lazy {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            getSystemService(VibratorManager::class.java).defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onCreate() {
@@ -67,11 +80,15 @@ class AlarmPlaybackService : Service() {
         val alarmId = intent?.getLongExtra(AndroidAlarmScheduler.EXTRA_ALARM_ID, -1L) ?: -1L
         val alarmLabel = intent?.getStringExtra(AndroidAlarmScheduler.EXTRA_ALARM_LABEL) ?: ""
         val audioPath = intent?.getStringExtra(AndroidAlarmScheduler.EXTRA_AUDIO_PATH) ?: ""
+        val vibrate = intent?.getBooleanExtra(AndroidAlarmScheduler.EXTRA_VIBRATE, false) ?: false
 
         val notification = buildForegroundNotification(alarmId, alarmLabel)
         startForeground(NOTIFICATION_ID, notification)
 
         startPlayback(audioPath)
+        // A previous alarm may still be ringing with a different vibration setting.
+        vibrator.cancel()
+        if (vibrate) startVibration()
         startAutoSilenceTimer()
 
         return START_STICKY
@@ -140,6 +157,22 @@ class AlarmPlaybackService : Service() {
         }
     }
 
+    /** Vibrates until cancelled. The alarm usage lets it run in the background and in silent mode. */
+    private fun startVibration() {
+        val effect = VibrationEffect.createWaveform(VIBRATION_PATTERN_MS, /* repeat = */ 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+        } else {
+            @Suppress("DEPRECATION")
+            vibrator.vibrate(
+                effect,
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_ALARM)
+                    .build()
+            )
+        }
+    }
+
     private fun startAutoSilenceTimer() {
         autoSilenceJob?.cancel()
         autoSilenceJob = serviceScope.launch {
@@ -192,10 +225,12 @@ class AlarmPlaybackService : Service() {
             ).apply {
                 description = "Foreground playback channel for active alarms"
                 setSound(null, null)
-                enableVibration(true)
+                // Vibration is a per-alarm choice, handled by startVibration().
+                enableVibration(false)
             }
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)
+            manager?.deleteNotificationChannel(VIBRATING_CHANNEL_ID)
         }
     }
 
@@ -203,6 +238,7 @@ class AlarmPlaybackService : Service() {
         volumeRampJob?.cancel()
         autoSilenceJob?.cancel()
         serviceScope.cancel()
+        vibrator.cancel()
         exoPlayer?.stop()
         exoPlayer?.release()
         exoPlayer = null
@@ -211,7 +247,11 @@ class AlarmPlaybackService : Service() {
     }
 
     companion object {
-        const val CHANNEL_ID = "alarm_playback_channel"
+        const val CHANNEL_ID = "alarm_ringing_channel"
+
+        // Used by early versions. It always vibrated, which cannot be changed on an existing channel.
+        private const val VIBRATING_CHANNEL_ID = "alarm_playback_channel"
+        private val VIBRATION_PATTERN_MS = longArrayOf(0, 800, 800)
         const val NOTIFICATION_ID = 1001
         const val ACTION_STOP_ALARM = "com.despertador.ACTION_STOP_ALARM"
     }

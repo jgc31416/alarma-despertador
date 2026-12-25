@@ -8,6 +8,7 @@ Aplicación de despertador nativa para Android, fiable y de código abierto, des
 
 - **Hasta 5 alarmas configurables**: crea y gestiona hasta 5 alarmas, cada una con su nombre y los días de la semana en que se repite.
 - **Tus propias pistas MP3**: elige archivos MP3 locales mediante el Storage Access Framework de Android. Las pistas se copian de forma segura al almacenamiento interno privado de la aplicación (`context.filesDir`) para garantizar que siempre se puedan reproducir.
+- **Vibración opcional**: activa o desactiva la vibración en cada alarma.
 - **Pantalla completa y activación desde la pantalla de bloqueo**: al sonar, la alarma ocupa de inmediato toda la pantalla, incluso con el dispositivo bloqueado, con controles bien visibles para descartarla o posponerla.
 - **Reproducción de audio a prueba de fallos**: reproduce el sonido en bucle por el canal de alarma del dispositivo (`USAGE_ALARM`) con AndroidX Media3 ExoPlayer, de modo que suena aunque estén activados el modo No molestar o el interruptor de silencio.
 - **Resistente a reinicios y cambios de zona horaria**: restaura automáticamente las alarmas programadas al reiniciar el dispositivo y se adapta a los cambios de zona horaria del sistema.

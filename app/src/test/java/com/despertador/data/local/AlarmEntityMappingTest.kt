@@ -21,7 +21,8 @@ class AlarmEntityMappingTest {
             isEnabled = true,
             cachedAudioPath = "/data/user/0/com.despertador/files/alarms/track_abc.mp3",
             audioFileName = "WakeUpTone.mp3",
-            sha256Hash = "abc123hash"
+            sha256Hash = "abc123hash",
+            vibrate = true
         )
 
         val entity = AlarmEntity.fromDomain(originalAlarm)
@@ -33,6 +34,7 @@ class AlarmEntityMappingTest {
         assertEquals("/data/user/0/com.despertador/files/alarms/track_abc.mp3", entity.cachedAudioPath)
         assertEquals("WakeUpTone.mp3", entity.audioFileName)
         assertEquals("abc123hash", entity.sha256Hash)
+        assertTrue(entity.vibrate)
 
         val restoredAlarm = entity.toDomain()
         assertEquals(originalAlarm, restoredAlarm)

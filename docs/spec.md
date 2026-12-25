@@ -59,7 +59,7 @@ The application is structured following Clean Architecture with reactive MVVM:
   - `BootReceiver` listening for `ACTION_BOOT_COMPLETED`, `ACTION_TIME_SET`, and `ACTION_TIMEZONE_CHANGED` to reschedule all active alarms from the database.
 - **Presentation Layer (Jetpack Compose + Material 3)**:
   - `AlarmListScreen`: Home screen displaying up to 5 alarm cards with inline activation toggles and capacity-capped FAB.
-  - `AlarmEditorBottomSheet`: Modal sheet containing `TimePicker`, label input, day-of-week recurrence chips, and audio file picker.
+  - `AlarmEditorBottomSheet`: Modal sheet containing `TimePicker`, label input, day-of-week recurrence chips, audio file picker, and an optional vibration switch (off by default). Cancel and Save stay pinned to the bottom while the rest scrolls.
   - `RingingActivity`: High-priority activity configured with `setShowWhenLocked(true)`, `setTurnScreenOn(true)`, and full-screen intent launch.
   - `SettingsDialog`: Dialog for selecting global snooze interval (5, 10, 15, 20 min).
 

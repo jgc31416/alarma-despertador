@@ -38,6 +38,7 @@ class AndroidAlarmScheduler(
             putExtra(EXTRA_ALARM_ID, alarm.id)
             putExtra(EXTRA_ALARM_LABEL, alarm.label)
             putExtra(EXTRA_AUDIO_PATH, alarm.cachedAudioPath)
+            putExtra(EXTRA_VIBRATE, alarm.vibrate)
         }
 
         val operation = PendingIntent.getBroadcast(
@@ -77,6 +78,7 @@ class AndroidAlarmScheduler(
         const val EXTRA_ALARM_ID = "extra_alarm_id"
         const val EXTRA_ALARM_LABEL = "extra_alarm_label"
         const val EXTRA_AUDIO_PATH = "extra_audio_path"
+        const val EXTRA_VIBRATE = "extra_vibrate"
     }
 }
 

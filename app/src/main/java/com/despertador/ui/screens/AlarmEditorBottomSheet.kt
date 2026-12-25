@@ -13,16 +13,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,6 +33,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -42,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.despertador.R
@@ -76,6 +81,7 @@ fun AlarmEditorBottomSheet(
     var cachedAudioPath by remember { mutableStateOf(initialAlarm.cachedAudioPath) }
     var audioFileName by remember { mutableStateOf(initialAlarm.audioFileName) }
     var sha256Hash by remember { mutableStateOf(initialAlarm.sha256Hash) }
+    var vibrate by remember { mutableStateOf(initialAlarm.vibrate) }
 
     val audioLauncher = rememberLauncherForActivityResult(
         contract = AudioPickerContract()
@@ -96,10 +102,12 @@ fun AlarmEditorBottomSheet(
     ) {
         Column(
             modifier = Modifier
+                // Shrinks to leave room for the action buttons, which stay visible below.
+                .weight(1f, fill = false)
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 32.dp)
-                .verticalScroll(rememberScrollState()),
+                .padding(bottom = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Row(
@@ -219,38 +227,65 @@ fun AlarmEditorBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Action Buttons
+            // Vibration Toggle
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .toggleable(value = vibrate, role = Role.Switch, onValueChange = { vibrate = it })
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                OutlinedButton(
-                    onClick = onDismiss,
+                Icon(
+                    imageVector = Icons.Default.Vibration,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.size(12.dp))
+                Text(
+                    text = stringResource(R.string.vibrate),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f)
-                ) {
-                    Text(stringResource(R.string.cancel))
-                }
+                )
+                Switch(checked = vibrate, onCheckedChange = null)
+            }
+        }
 
-                Button(
-                    onClick = {
-                        val updatedAlarm = initialAlarm.copy(
-                            hour = timePickerState.hour,
-                            minute = timePickerState.minute,
-                            label = label.trim(),
-                            daysOfWeek = selectedDays,
-                            cachedAudioPath = cachedAudioPath,
-                            audioFileName = audioFileName,
-                            sha256Hash = sha256Hash
-                        )
-                        onSave(updatedAlarm)
-                        onDismiss()
-                    },
-                    modifier = Modifier.weight(1f)
-                ) {
-                    Text(stringResource(R.string.save_alarm))
-                }
+        // Action Buttons
+        HorizontalDivider()
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            OutlinedButton(
+                onClick = onDismiss,
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.cancel))
+            }
+
+            Button(
+                onClick = {
+                    val updatedAlarm = initialAlarm.copy(
+                        hour = timePickerState.hour,
+                        minute = timePickerState.minute,
+                        label = label.trim(),
+                        daysOfWeek = selectedDays,
+                        cachedAudioPath = cachedAudioPath,
+                        audioFileName = audioFileName,
+                        sha256Hash = sha256Hash,
+                        vibrate = vibrate
+                    )
+                    onSave(updatedAlarm)
+                    onDismiss()
+                },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(stringResource(R.string.save_alarm))
             }
         }
     }
