@@ -16,13 +16,14 @@ An open-source, reliable native Android alarm clock application built with moder
 - **UI Toolkit**: Jetpack Compose + Material Design 3
 - **Database**: Room Persistence Library
 - **Audio Engine**: AndroidX Media3 ExoPlayer
-- **Alarm Scheduling**: `AlarmManager.setAlarmClock()` + Foreground Service (`mediaPlayback`)
-- **Compatibility**: Android 8.0 (API 26) through Android 15 (API 35)
+- **Alarm Scheduling**: `AlarmManager.setAlarmClock()` + Foreground Service (`systemExempted`)
+- **Compatibility**: Android 8.0 (API 26) through Android 16 (API 36)
 
 ## Architecture
 
 See the documentation in `docs/` and the Wayfinder planning artifacts in `.scratch/despertador/`:
 - [Technical Specification](docs/spec.md)
+- [Releasing to Google Play](docs/release.md)
 - [Domain Glossary](CONTEXT.md)
 - [Wayfinder Map](.scratch/despertador/map.md)
 - [Foreground Service & Alarm Research](docs/research/android-alarm-fgs.md)

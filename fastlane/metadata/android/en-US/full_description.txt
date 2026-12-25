@@ -1,0 +1,15 @@
+Despertador is a simple alarm clock that wakes you up with your own music.
+
+• Your own MP3s: pick any MP3 file up to 50 MB for each alarm, or use the default alarm sound. The app keeps its own copy, so the alarm still plays if you move or delete the original.
+• Gentle wake: the volume starts low and rises over 30 seconds.
+• Up to 5 alarms: give each one a name and choose the days it repeats.
+• Full-screen alarm: snooze or dismiss right from the lock screen.
+• Snooze your way: 5, 10, 15 or 20 minutes.
+• Survives restarts: your alarms are set again after the phone reboots or changes time zone.
+
+Private by design
+No ads, no accounts, no tracking. The app does not have permission to access the internet, and your alarms and music stay on your phone.
+
+Open source
+Despertador is free software under the GPLv3 license:
+https://github.com/jgc31416/alarma-despertador

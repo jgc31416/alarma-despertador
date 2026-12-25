@@ -25,5 +25,7 @@
     <string name="snooze_button">Snooze</string>
     <string name="dismiss_button">Dismiss</string>
     <string name="gentle_wake_label">Gentle Wake Volume</string>
+    <string name="privacy_policy">Privacy Policy</string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/jgc31416/alarma-despertador/blob/main/PRIVACY.md</string>
     <string name="repeat_days">Repeat Days</string>
 </resources>
