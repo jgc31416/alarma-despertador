@@ -1,5 +1,7 @@
 # Despertador ⏰
 
+**English** | [Español](README.es.md)
+
 An open-source, reliable native Android alarm clock application built with modern Kotlin, Jetpack Compose, Material 3, and AndroidX Media3.
 
 ## Features
